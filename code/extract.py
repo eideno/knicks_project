@@ -11,7 +11,7 @@ BASE_URL = "https://www.basketball-reference.com"
 CACHE_DIR = "cache/raw"
 HEADERS = {"User-Agent": "Mozilla/5.0 (IST356 project)"}  # Set a user agent to avoid being blocked by the website
 
-FIRST_SEASON = 2025   # test -> change to 1984 for after it works
+FIRST_SEASON = 1984
 LAST_SEASON = 2026
 
 
