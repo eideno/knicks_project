@@ -1,55 +1,40 @@
-# IST356 Project
+## Did the 2026 Knicks Make the Biggest Playoff Jump in NBA History?
 
-This is an **empty project repository**. Fork it to start your IST356 project. It has the same development environment as the course repository and the assignments, so everything you used in class (Python, pandas, Streamlit, FastAPI, Playwright, Jupyter, pytest) is ready to go.
+A data pipeline that ranks each NBA playoff team from 1984 (the first year the 16 team format began) based on how much better the team performed in the postseason compared to the regular season. It scrapes standings pages from Basketball Reference, cleans and merges both seasons' data, computes two "jump" metrics (rank jump, win % jump), and populates a Streamlit application to show the ranking for the 2026 Knicks among all time. For basketball fans and analysts interested in testing that hypothesis with data instead of opinions.
 
-**Project details, requirements, what to turn in, and the rubric are in the syllabus:**
-https://mafudge.github.io/ist356/syllabus.html#project
 
-## Getting Started
+## How to Run
 
-1. Fork this repository to your own GitHub account.
-2. Open your fork in a GitHub Codespace, or clone it and choose **Reopen in Container** in VS Code (you need Docker Desktop). It uses the same `mafudge/ist356` image as the course.
-3. If your project needs a package the image doesn't have, add it to `requirements.txt`. It is installed when the container is created, or you can run `pip install -r requirements.txt` yourself.
+1. Clone the repo, open it in VS Code, then **Reopen in Container** (requires Docker Desktop); the container is based on the course image `mafudge/ist356`.
 
-## Folder Layout
+2. Execute the pipeline (extract -> transform -> load) in the repo directory:
+      `python code/pipeline.py`. Unprocessed pages will be cached in `cache/raw/` (included in the repo), so execution only takes seconds. In case the cache does not exist, the first execution will download 86 pages in ~6 minutes (with a 4 second interval between requests due to the website's rate limiting).
 
-| Folder / File | What goes there |
-| --- | --- |
-| `code/` | Your project's Python code. `code/project.py` is a small example; replace it with your own. |
-| `tests/` | Your tests. `test_unit.py` and `test_smoke.py` are examples to copy. |
-| `cache/` | Files your programs save, such as data you download and the output of each pipeline step. |
-| `requirements.txt` | Any extra packages your project needs. |
+3. Launch the dashboard: 
+`streamlit run code/dashboard.py`
 
-## Running Your Code
+4. Execute the tests:
+   `pytest tests`
 
-These are the same launch configurations as the course repo. From the VS Code **Run and Debug** panel, open a file and choose:
 
-- **Python Debugger: Current File** runs the open file as a Python program.
-- **Streamlit Run: Current File** runs the open file as a Streamlit app.
-- **FastAPI Run: Current File** runs the open file as a FastAPI app with auto-reload.
+## Project Structure
 
-From a terminal, run the commands from the repository root:
+- `code/extract.py` -> downloads and caches standings pages (requests, error handling, caching)
+- `code/transform.py` -> parsing HTML tables, cleaning team names, merging seasons, calculating both metrics, writing to `cache/playoff_jumps.csv`
+- `code/pipeline.py` -> executes all steps in order
+- `code/dashboard.py` -> Streamlit + Plotly dashboard with a metric dropdown
+- `notebooks/explore.ipynb` -> exploration of the raw table structure
+- `tests/` -> unit tests (individual functions), smoke test (whole transform)
 
-```bash
-python code/project.py
-streamlit run code/your_app.py
-```
 
-## Running Tests
+## Data Sources
 
-The tests work the same way as in the assignments. Use the **Testing** panel in VS Code, or run this from the repository root:
+- Basketball Reference Regular Season Standings: `basketball-reference.com/leagues/NBA_{season}_standings.html`
+- Basketball Reference Playoff Standings: `basketball-reference.com/playoffs/NBA_{season}_standings.html`
 
-```bash
-pytest tests
-```
+NBA Seasons from 1984 to 2026
 
-There are two kinds of example tests:
 
-- **Unit tests** (`tests/test_unit.py`) check one function at a time on small inputs you can work out by hand.
-- **Smoke tests** (`tests/test_smoke.py`) run a whole program and check that it finishes without crashing.
+## AI Use Statement
 
-`conftest.py` makes the modules in `code/` importable from your tests (`from project import word_count`). It also runs every test from the repository root, so paths like `cache/data.csv` work the same in your tests and your programs.
-
-## Your README
-
-When you turn in your project, replace this file with your own `README.md`. See the syllabus for what it must include.
+I used Claude for planning stages in the pipeline and debugging. I investigated the actual structure of tables at Basketball Reference on my own in a Jupyter notebook, which I then used to write the transform stage. Claude suggested code was wrong or needed to be adjusted several times: a chart margin configuration by Claude cut off team names in the Streamlit application, while the fix of adding theme=None option disabled automatic margins at Streamlit side (automargin=True solved this problem). I was also able to find bugs in my code, e.g., an incorrect order of merge that silently passed non-playoff teams.
