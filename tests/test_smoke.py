@@ -1,20 +1,8 @@
-"""Smoke test — does the program run at all, start to finish, without crashing?
-
-It runs code/project.py the same way you would from a terminal. Add a test like
-this for each program in your project (for a Streamlit app, see
-streamlit.testing.v1.AppTest).
-"""
-
-import subprocess
-import sys
+from extract import FIRST_SEASON, LAST_SEASON
+from transform import build_dataset
 
 
-def test_project_runs():
-    result = subprocess.run(
-        [sys.executable, "code/project.py"],
-        capture_output=True,
-        text=True,
-        timeout=60,
-    )
-    assert result.returncode == 0, result.stderr
-    assert "HELLO FROM MY IST356 PROJECT!" in result.stdout
+def test_build_dataset_runs_and_every_team_matches():
+    df = build_dataset()
+    assert len(df) == (LAST_SEASON - FIRST_SEASON + 1) * 16   # 16 playoff teams per season
+    assert df["reg_win_pct"].isna().sum() == 0               # every playoff team found its regular season
