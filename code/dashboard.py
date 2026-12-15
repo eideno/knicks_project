@@ -91,7 +91,7 @@ fig_scatter = px.scatter(
 )
 fig_scatter.add_shape(type="line", x0=0, y0=0, x1=1, y1=1, line={"dash": "dash", "color": "gray"})   # diagonal -> name win % both times
 fig_scatter.update_traces(marker={"size": 7, "opacity": 0.4})   # smaller, transparent dots so overlaps are visible
-fig_scatter.update_traces(marker={"size": 14, "opacity": 1}, selector={"name": "2026 Knicks"})   # make Knicks dot stand out
+fig_scatter.update_traces(marker={"size": 14, "opacity": 1}, selector={"name": "2026 Knicks"})   # make Knicks dot stand outpl
 fig_scatter.update_xaxes(range=[0.3, 0.95])   # zooms in to where teams actually are
 st.plotly_chart(style_chart(fig_scatter), theme=None)
 st.caption("Teams above the dashed line won a higher share of games in the playoffs than in the regular season.")
